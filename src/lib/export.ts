@@ -372,10 +372,12 @@ function drawCard(
   ctx.fillStyle = '#ffffff'
   ctx.font = rankFont
   ctx.textAlign = card.isJoker ? 'left' : 'center'
-  ctx.fillText(card.rank, 0, -w * 0.18)
+  // Local +y maps to screen up after rotate(π), so positive offsets place the
+  // mirrored text inside the bottom-right corner (negative ones clip off-card).
+  ctx.fillText(card.rank, 0, w * 0.18)
   if (suit) {
     ctx.font = `400 ${Math.round(w * 0.13)}px ${FONT_SERIF}`
-    ctx.fillText(suit, 0, -w * 0.18 - w * 0.13)
+    ctx.fillText(suit, 0, w * 0.18 + w * 0.13)
   }
   ctx.restore()
 
