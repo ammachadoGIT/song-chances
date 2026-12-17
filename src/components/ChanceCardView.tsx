@@ -39,15 +39,6 @@ export function ChanceCardView({
           ? '°'
           : '+'
 
-  const qualityWord =
-    card.chordQuality === 'maj'
-      ? 'Major'
-      : card.chordQuality === 'min'
-        ? 'Minor'
-        : card.chordQuality === 'dim'
-          ? 'Diminished'
-          : 'Augmented'
-
   return (
     <div
       className={styles.card}
@@ -80,7 +71,6 @@ export function ChanceCardView({
       <div className={styles.titleWrap}>
         <div className={styles.title}>
           <span>{card.note}</span>
-          <span>{qualityWord}</span>
         </div>
       </div>
 
@@ -111,3 +101,4 @@ export function ChanceCardView({
     </div>
   )
 }
+
