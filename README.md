@@ -1,6 +1,6 @@
 # Song Chances
 
-A "Book of Chances"-style card deck for songwriting. Draw cards to generate pitches, roman-numeral degrees, chord qualities, and rhythmic gates — then interpret them however you like.
+A music-theory card deck for songwriting. Draw cards to generate pitches, roman-numeral degrees, chord qualities, and rhythmic gates — then interpret them however you like.
 
 **Live:** https://ammachadogit.github.io/song-chances/
 
@@ -24,4 +24,8 @@ npm run lint     # eslint
 ```
 
 Built with React + TypeScript + Vite.
+
+---
+
+**Disclaimer:** Song Chances is an unofficial, fan-made web toy inspired by [The Book of Chances](https://andrewhuang.com/store/p/the-book-of-chances) by Andrew Huang. It is not affiliated with, endorsed by, or connected to Andrew Huang or his company.
 
