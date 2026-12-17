@@ -86,22 +86,15 @@ function roundRect(
   ctx.closePath()
 }
 
-/** Split a long string into lines that fit `maxWidth`, breaking on spaces. */
-function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
-  const words = text.split(/\s+/).filter(Boolean)
-  if (words.length === 0) return ['']
+const CHORDS_PER_LINE = 4
+
+/** Group chords into lines of `perLine`, matching the on-screen readouts. */
+function chunkProgression(items: readonly string[], perLine = CHORDS_PER_LINE): string[] {
+  if (items.length === 0) return ['—']
   const lines: string[] = []
-  let line = ''
-  for (const word of words) {
-    const test = line ? `${line} ${word}` : word
-    if (ctx.measureText(test).width <= maxWidth || !line) {
-      line = test
-    } else {
-      lines.push(line)
-      line = word
-    }
+  for (let i = 0; i < items.length; i += perLine) {
+    lines.push(items.slice(i, i + perLine).join('  –  '))
   }
-  if (line) lines.push(line)
   return lines
 }
 
@@ -159,20 +152,15 @@ export async function renderPosterCanvas({ cards, keyNote, scale = SCALE }: Post
   const gridH = count === 0 ? 80 : grid.gridH
   const innerW = posterW - PAD * 2
 
-  const roman = cards.map((c) => romanWithQuality(c.degree, c.chordQuality)).join('  –  ')
-  const chords = cards
-    .map((c) => qualityToSymbol(degreeToNote(keyNote, c.degree), c.chordQuality))
-    .join('  –  ')
+  const romanLines = chunkProgression(cards.map((c) => romanWithQuality(c.degree, c.chordQuality)))
+  const chordLines = chunkProgression(
+    cards.map((c) => qualityToSymbol(degreeToNote(keyNote, c.degree), c.chordQuality)),
+  )
 
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Could not acquire 2D canvas context')
 
-  // Measure the readout text before sizing the poster so the boxes can grow
-  // to fit every wrapped line instead of clipping after the first one.
-  ctx.font = READOUT_VALUE_FONT
-  const romanLines = wrapText(ctx, roman || '—', innerW - 32)
-  const chordLines = wrapText(ctx, chords || '—', innerW - 32)
   const readoutHeight = (lineCount: number) => READOUT_TOP + (lineCount - 1) * READOUT_LINE_H + READOUT_BOTTOM_PAD
   const romanH = readoutHeight(romanLines.length)
   const chordsH = readoutHeight(chordLines.length)
