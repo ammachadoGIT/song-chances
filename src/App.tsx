@@ -30,6 +30,16 @@ function moveItem<T>(arr: readonly T[], from: number, to: number): T[] {
   return next
 }
 
+const CHORDS_PER_LINE = 4
+
+function formatProgressionLines(items: readonly string[]): string {
+  const lines: string[] = []
+  for (let i = 0; i < items.length; i += CHORDS_PER_LINE) {
+    lines.push(items.slice(i, i + CHORDS_PER_LINE).join('  –  '))
+  }
+  return lines.join('\n')
+}
+
 function App() {
   const [keyNote, setKeyNote] = useState<NoteName>('C')
 
@@ -107,15 +117,15 @@ function App() {
 
   const romanProgression = useMemo(() => {
     if (drawn.length === 0) return ''
-    return drawn.map((c) => romanWithQuality(c.degree, c.chordQuality)).join('  –  ')
+    return formatProgressionLines(drawn.map((c) => romanWithQuality(c.degree, c.chordQuality)))
   }, [drawn])
 
   // Actual chord names for the current key, e.g. "C  –  G  –  Am".
   const chordProgression = useMemo(() => {
     if (drawn.length === 0) return ''
-    return drawn
-      .map((c) => qualityToSymbol(degreeToNote(keyNote, c.degree), c.chordQuality))
-      .join('  –  ')
+    return formatProgressionLines(
+      drawn.map((c) => qualityToSymbol(degreeToNote(keyNote, c.degree), c.chordQuality)),
+    )
   }, [drawn, keyNote])
 
   // ---- Export actions -----------------------------------------------------

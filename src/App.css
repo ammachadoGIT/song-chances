@@ -212,6 +212,7 @@ button.secondary {
   font-weight: 650;
   letter-spacing: 0.2px;
   word-break: break-word;
+  white-space: pre-line;
 }
 
 .exportBar {
