@@ -298,14 +298,17 @@ function drawCard(
   const rankFont = card.isJoker
     ? `400 ${Math.round(w * 0.1)}px ${FONT_SERIF}`
     : `400 ${Math.round(w * 0.2)}px ${FONT_SERIF}`
-  ctx.textAlign = 'center'
+  // "JOKER" is much wider than a single rank, so left-align it against the
+  // padding instead of centering it near the card edge (which clips it).
+  const rankX = card.isJoker ? x + padX : x + padX + w * 0.055
+  ctx.textAlign = card.isJoker ? 'left' : 'center'
   ctx.textBaseline = 'alphabetic'
   ctx.fillStyle = '#ffffff'
   ctx.font = rankFont
-  const rankX = x + padX + w * 0.055
   ctx.fillText(card.rank, rankX, y + topPad + w * 0.18)
 
   if (suit) {
+    ctx.textAlign = 'center'
     ctx.font = `400 ${Math.round(w * 0.13)}px ${FONT_SERIF}`
     ctx.fillText(suit, rankX, y + topPad + w * 0.18 + w * 0.13)
   }
@@ -364,11 +367,11 @@ function drawCard(
 
   // Bottom-right rotated rank/suit (mirror)
   ctx.save()
-  ctx.translate(x + w - padX - w * 0.055, y + h - topPad)
+  ctx.translate(card.isJoker ? x + w - padX : x + w - padX - w * 0.055, y + h - topPad)
   ctx.rotate(Math.PI)
   ctx.fillStyle = '#ffffff'
   ctx.font = rankFont
-  ctx.textAlign = 'center'
+  ctx.textAlign = card.isJoker ? 'left' : 'center'
   ctx.fillText(card.rank, 0, -w * 0.18)
   if (suit) {
     ctx.font = `400 ${Math.round(w * 0.13)}px ${FONT_SERIF}`
