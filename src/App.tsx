@@ -6,6 +6,7 @@ import { makeDeck, shuffle } from './lib/deck'
 import type { NoteName } from './lib/music'
 import { CHROMATIC, degreeToNote, qualityToSymbol, romanWithQuality } from './lib/music'
 import { preloadSrcImages } from './lib/srcImages'
+import { buildProgressionMarkdown } from './lib/progressionText'
 
 type DeckState = {
   seed: number
@@ -116,6 +117,52 @@ function App() {
       .map((c) => qualityToSymbol(degreeToNote(keyNote, c.degree), c.chordQuality))
       .join('  –  ')
   }, [drawn, keyNote])
+
+  // ---- Export actions -----------------------------------------------------
+  // The canvas renderer is heavy, so dynamic-import it on first use to keep
+  // it out of the main bundle.
+  const [exportingPng, setExportingPng] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const [exportError, setExportError] = useState<string | null>(null)
+
+  const downloadPoster = async () => {
+    if (exportingPng) return
+    setExportError(null)
+    setExportingPng(true)
+    try {
+      const mod = await import('./lib/export')
+      await mod.downloadPosterPng({ cards: drawn, keyNote })
+    } catch (err) {
+      setExportError('Could not generate the image. Try “Copy progression” instead.')
+      console.error(err)
+    } finally {
+      setExportingPng(false)
+    }
+  }
+
+  const copyProgression = async () => {
+    const text = buildProgressionMarkdown({ cards: drawn, keyNote })
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text)
+      } else {
+        // Fallback for insecure contexts / older browsers.
+        const ta = document.createElement('textarea')
+        ta.value = text
+        ta.style.position = 'fixed'
+        ta.style.opacity = '0'
+        document.body.appendChild(ta)
+        ta.select()
+        document.execCommand('copy')
+        ta.remove()
+      }
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1800)
+    } catch (err) {
+      setExportError('Could not copy to clipboard.')
+      console.error(err)
+    }
+  }
 
   return (
     <div className="app">
@@ -244,6 +291,26 @@ function App() {
                     <div className="readoutLabel">Chords (in {keyNote})</div>
                     <div className="readoutValue">{chordProgression}</div>
                   </div>
+                </div>
+
+                <div className="exportBar">
+                  <button
+                    type="button"
+                    onClick={downloadPoster}
+                    disabled={exportingPng}
+                    title="Download the sequence as a PNG poster"
+                  >
+                    {exportingPng ? 'Rendering…' : 'Download card sheet'}
+                  </button>
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={copyProgression}
+                    title="Copy the progression as Markdown / plain text"
+                  >
+                    {copied ? 'Copied ✓' : 'Copy progression'}
+                  </button>
+                  {exportError && <span className="exportError">{exportError}</span>}
                 </div>
               </>
             )}

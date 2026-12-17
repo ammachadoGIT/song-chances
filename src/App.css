@@ -214,6 +214,23 @@ button.secondary {
   word-break: break-word;
 }
 
+.exportBar {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.exportBar button {
+  padding: 10px 14px;
+}
+
+.exportError {
+  font-size: 13px;
+  color: #ff9db0;
+}
+
 @media (max-width: 980px) {
   .header {
     flex-direction: column;
@@ -297,6 +314,15 @@ button.secondary {
 
   .readout {
     padding: 10px;
+  }
+
+  .exportBar {
+    gap: 8px;
+  }
+
+  .exportBar button {
+    flex: 1 1 calc(50% - 4px);
+    white-space: nowrap;
   }
 }
 
