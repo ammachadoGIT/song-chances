@@ -4,7 +4,7 @@ import { ChanceCardView } from './components/ChanceCardView'
 import type { ChanceCard } from './lib/deck'
 import { makeDeck, shuffle } from './lib/deck'
 import type { NoteName } from './lib/music'
-import { CHROMATIC, romanWithQuality } from './lib/music'
+import { CHROMATIC, degreeToNote, qualityToSymbol, romanWithQuality } from './lib/music'
 import { preloadSrcImages } from './lib/srcImages'
 
 type DeckState = {
@@ -108,6 +108,14 @@ function App() {
     if (drawn.length === 0) return ''
     return drawn.map((c) => romanWithQuality(c.degree, c.chordQuality)).join('  –  ')
   }, [drawn])
+
+  // Actual chord names for the current key, e.g. "C  –  G  –  Am".
+  const chordProgression = useMemo(() => {
+    if (drawn.length === 0) return ''
+    return drawn
+      .map((c) => qualityToSymbol(degreeToNote(keyNote, c.degree), c.chordQuality))
+      .join('  –  ')
+  }, [drawn, keyNote])
 
   return (
     <div className="app">
@@ -231,6 +239,10 @@ function App() {
                   <div className="readout">
                     <div className="readoutLabel">Roman numerals (relative)</div>
                     <div className="readoutValue">{romanProgression}</div>
+                  </div>
+                  <div className="readout">
+                    <div className="readoutLabel">Chords (in {keyNote})</div>
+                    <div className="readoutValue">{chordProgression}</div>
                   </div>
                 </div>
               </>
