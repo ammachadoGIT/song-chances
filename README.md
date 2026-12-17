@@ -27,5 +27,5 @@ Built with React + TypeScript + Vite.
 
 ---
 
-**Disclaimer:** Song Chances is an unofficial, fan-made web toy inspired by [The Book of Chances](https://andrewhuang.com/store/p/the-book-of-chances) by Andrew Huang. It is not affiliated with, endorsed by, or connected to Andrew Huang or his company.
+**Disclaimer:** Song Chances is an unofficial, fan-made web toy inspired by [The Book of Chances](https://andrewhuang.com/store/p/the-book-of-chances) by Andrew Huang. It is not affiliated with, endorsed by, or connected to Andrew Huang or their company.
 
