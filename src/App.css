@@ -136,7 +136,7 @@ button.secondary {
 
 .sequenceGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
   gap: 12px;
 }
 
@@ -209,3 +209,128 @@ button.secondary {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---- Phones: portrait ---- */
+@media (max-width: 560px) {
+  .app {
+    padding: 18px 12px 28px;
+  }
+
+  .title {
+    font-size: 26px;
+  }
+
+  .subtitle {
+    font-size: 15px;
+  }
+
+  .controls {
+    gap: 10px;
+  }
+
+  .buttons {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .buttons button {
+    flex: 1 1 calc(50% - 8px);
+    padding: 12px 10px;
+    white-space: nowrap;
+  }
+
+  .field {
+    width: 100%;
+  }
+
+  select {
+    width: 100%;
+    padding: 12px 10px;
+    font-size: 16px; /* avoids iOS zoom-on-focus */
+  }
+
+  .panelHeader {
+    padding: 12px 14px;
+  }
+
+  .panelBody {
+    padding: 12px;
+  }
+
+  .sequenceGrid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .reorderBtn {
+    padding: 10px 14px;
+  }
+
+  .reorderHint {
+    display: none; /* drag-to-reorder isn't available on touch */
+  }
+
+  .readout {
+    padding: 10px;
+  }
+}
+
+/* ---- Phones: landscape (wide but short viewport) ---- */
+@media (orientation: landscape) and (max-height: 560px) {
+  .app {
+    padding: 12px 14px 24px;
+  }
+
+  .header {
+    flex-direction: row;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    margin-bottom: 10px;
+  }
+
+  .title {
+    font-size: 22px;
+  }
+
+  .subtitle {
+    display: none; /* save vertical space */
+  }
+
+  .controls {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+  }
+
+  .buttons {
+    width: auto;
+  }
+
+  .buttons button {
+    flex: initial;
+    padding: 9px 12px;
+  }
+
+  select {
+    padding: 9px 10px;
+  }
+
+  .panelHeader {
+    padding: 10px 14px;
+  }
+
+  .panelBody {
+    padding: 10px 14px;
+  }
+
+  .sequenceGrid {
+    grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
+    gap: 10px;
+  }
+
+  .reorderBar {
+    margin-bottom: 6px;
+  }
+}
+
+
