@@ -1,10 +1,11 @@
-import { useMemo, useReducer, useRef, useState } from 'react'
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import './App.css'
 import { ChanceCardView } from './components/ChanceCardView'
 import type { ChanceCard } from './lib/deck'
 import { makeDeck, shuffle } from './lib/deck'
 import type { NoteName } from './lib/music'
 import { romanWithQuality } from './lib/music'
+import { preloadSrcImages } from './lib/srcImages'
 
 type DeckState = {
   seed: number
@@ -30,6 +31,11 @@ function moveItem<T>(arr: readonly T[], from: number, to: number): T[] {
 
 function App() {
   const [keyNote, setKeyNote] = useState<NoteName>('C')
+
+  // Preload card background images so they appear instantly when drawn.
+  useEffect(() => {
+    preloadSrcImages()
+  }, [])
 
   const baseDeck = useMemo(() => makeDeck(), [])
   const [state, dispatch] = useReducer(
