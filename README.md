@@ -2,6 +2,8 @@
 
 A "Book of Chances"-style card deck for songwriting. Draw cards to generate pitches, roman-numeral degrees, chord qualities, and rhythmic gates — then interpret them however you like.
 
+**Live:** https://ammachadogit.github.io/song-chances/
+
 ![Song Chances screenshot](docs/screenshot.png)
 
 ## Features
