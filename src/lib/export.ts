@@ -12,7 +12,10 @@ const SCALE = 2 // render at 2x for retina-crisp export
 const PAD = 56
 const GAP = 24
 const HEADER_H = 132
-const READOUT_H = 156
+const READOUT_TOP = 50 // baseline of the first value line inside a readout box
+const READOUT_LINE_H = 26
+const READOUT_BOTTOM_PAD = 18
+const READOUT_GAP = 10
 
 const CARD_RATIO = 7 / 5 // height / width
 const CARD_W = 300
@@ -25,6 +28,7 @@ const SUIT_SYMBOLS = ['♠', '♥', '♣', '♦'] as const
 
 const FONT_SANS = "'Bahnschrift', 'Avenir Next', 'Segoe UI', sans-serif"
 const FONT_SERIF = "Georgia, 'Times New Roman', serif"
+const READOUT_VALUE_FONT = `600 19px ${FONT_SANS}`
 
 // ---------------------------------------------------------------------------
 // Pure helpers
@@ -152,14 +156,33 @@ export async function renderPosterCanvas({ cards, keyNote, scale = SCALE }: Post
   const posterW = PAD * 2 + cols * CARD_W + GAP * (cols - 1)
 
   const grid = computeGrid(count, posterW)
-  const posterH = PAD + HEADER_H + grid.gridH + READOUT_H + PAD
+  const gridH = count === 0 ? 80 : grid.gridH
+  const innerW = posterW - PAD * 2
+
+  const roman = cards.map((c) => romanWithQuality(c.degree, c.chordQuality)).join('  –  ')
+  const chords = cards
+    .map((c) => qualityToSymbol(degreeToNote(keyNote, c.degree), c.chordQuality))
+    .join('  –  ')
 
   const canvas = document.createElement('canvas')
-  canvas.width = Math.round(posterW * scale)
-  canvas.height = Math.round(posterH * scale)
-
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Could not acquire 2D canvas context')
+
+  // Measure the readout text before sizing the poster so the boxes can grow
+  // to fit every wrapped line instead of clipping after the first one.
+  ctx.font = READOUT_VALUE_FONT
+  const romanLines = wrapText(ctx, roman || '—', innerW - 32)
+  const chordLines = wrapText(ctx, chords || '—', innerW - 32)
+  const readoutHeight = (lineCount: number) => READOUT_TOP + (lineCount - 1) * READOUT_LINE_H + READOUT_BOTTOM_PAD
+  const romanH = readoutHeight(romanLines.length)
+  const chordsH = readoutHeight(chordLines.length)
+  const readoutsH = romanH + READOUT_GAP + chordsH
+
+  const posterH = PAD + HEADER_H + gridH + readoutsH + PAD
+
+  canvas.width = Math.round(posterW * scale)
+  canvas.height = Math.round(posterH * scale)
+  // Resizing the canvas resets the context state, so scale afterwards.
   ctx.scale(scale, scale)
 
   // Background
@@ -191,7 +214,6 @@ export async function renderPosterCanvas({ cards, keyNote, scale = SCALE }: Post
   const images = await Promise.all(cards.map((c) => (bgImageFor(c) ? loadImage(bgImageFor(c)!) : null)))
 
   const gridStartY = PAD + HEADER_H
-  const innerW = posterW - PAD * 2
   const rowWidth = grid.cols * grid.cardW + (grid.cols - 1) * GAP
   const rowStartX = PAD + Math.max(0, (innerW - rowWidth) / 2)
 
@@ -216,14 +238,10 @@ export async function renderPosterCanvas({ cards, keyNote, scale = SCALE }: Post
   }
 
   // ---- Readouts ----
-  const readoutY = gridStartY + Math.max(grid.gridH, count === 0 ? 80 : 0) + 8
-  const roman = cards.map((c) => romanWithQuality(c.degree, c.chordQuality)).join('  –  ')
-  const chords = cards
-    .map((c) => qualityToSymbol(degreeToNote(keyNote, c.degree), c.chordQuality))
-    .join('  –  ')
+  const readoutY = gridStartY + gridH + 8
 
-  drawReadout(ctx, PAD, readoutY, innerW, 'Roman numerals (relative)', roman || '—')
-  drawReadout(ctx, PAD, readoutY + 78, innerW, `Chords (in ${keyNote})`, chords || '—')
+  drawReadout(ctx, PAD, readoutY, innerW, romanH, 'Roman numerals (relative)', romanLines)
+  drawReadout(ctx, PAD, readoutY + romanH + READOUT_GAP, innerW, chordsH, `Chords (in ${keyNote})`, chordLines)
 
   // Footer credit
   ctx.fillStyle = 'rgba(150, 160, 180, 0.6)'
@@ -388,10 +406,10 @@ function drawReadout(
   x: number,
   y: number,
   w: number,
+  h: number,
   label: string,
-  value: string,
+  lines: readonly string[],
 ): void {
-  const h = 68
   roundRect(ctx, x, y, w, h, 16)
   ctx.fillStyle = 'rgba(22, 26, 36, 0.85)'
   ctx.fill()
@@ -406,9 +424,11 @@ function drawReadout(
   ctx.fillText(label, x + 16, y + 24)
 
   ctx.fillStyle = '#ffffff'
-  ctx.font = `600 19px ${FONT_SANS}`
-  const lines = wrapText(ctx, value, w - 32)
-  ctx.fillText(lines[0] ?? '—', x + 16, y + 50)
+  ctx.font = READOUT_VALUE_FONT
+  const visible = lines.length > 0 ? lines : ['—']
+  visible.forEach((line, i) => {
+    ctx.fillText(line, x + 16, y + READOUT_TOP + i * READOUT_LINE_H)
+  })
 }
 
 // ---------------------------------------------------------------------------
