@@ -4,7 +4,7 @@ import { ChanceCardView } from './components/ChanceCardView'
 import type { ChanceCard } from './lib/deck'
 import { makeDeck, shuffle } from './lib/deck'
 import type { NoteName } from './lib/music'
-import { romanWithQuality } from './lib/music'
+import { CHROMATIC, romanWithQuality } from './lib/music'
 import { preloadSrcImages } from './lib/srcImages'
 
 type DeckState = {
@@ -38,6 +38,15 @@ function App() {
   }, [])
 
   const baseDeck = useMemo(() => makeDeck(), [])
+
+  const lastRandomKeyRef = useRef<NoteName | null>(null)
+  const randomizeKey = () => {
+    const choices = CHROMATIC.filter((n) => n !== lastRandomKeyRef.current)
+    const next = choices[Math.floor(Math.random() * choices.length)]
+    lastRandomKeyRef.current = next
+    setKeyNote(next)
+  }
+
   const [state, dispatch] = useReducer(
     (s: DeckState, a: DeckAction): DeckState => {
       switch (a.type) {
@@ -112,16 +121,27 @@ function App() {
         </div>
 
         <div className="controls">
-          <label className="field">
+          <div className="field">
             <div className="fieldLabel">Key</div>
-            <select value={keyNote} onChange={(e) => setKeyNote(e.target.value as NoteName)}>
-              {(['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'] as NoteName[]).map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
-          </label>
+            <div className="keyRow">
+              <select value={keyNote} onChange={(e) => setKeyNote(e.target.value as NoteName)}>
+                {(['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'] as NoteName[]).map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+              <button
+                onClick={randomizeKey}
+                type="button"
+                className="secondary keyRandom"
+                title="Randomize key"
+                aria-label="Randomize key"
+              >
+                🎲
+              </button>
+            </div>
+          </div>
 
           <div className="buttons">
             <button onClick={() => drawCards(1)} type="button" disabled={remaining === 0}>

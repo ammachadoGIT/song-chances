@@ -43,6 +43,23 @@
   color: color-mix(in oklab, #7a8599 85%, white);
 }
 
+.keyRow {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.keyRow select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.keyRandom {
+  flex: 0 0 auto;
+  padding: 10px 12px;
+  line-height: 1;
+}
+
 select {
   border-radius: 12px;
   padding: 10px 10px;
@@ -241,6 +258,14 @@ button.secondary {
 
   .field {
     width: 100%;
+  }
+
+  .keyRow select {
+    flex: 1 1 auto;
+  }
+
+  .keyRandom {
+    padding: 10px 14px;
   }
 
   select {
