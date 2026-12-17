@@ -128,10 +128,8 @@ function computeGrid(
   posterW: number,
 ): { cols: number; rows: number; cardW: number; cardH: number; gridH: number } {
   const innerW = posterW - PAD * 2
-  // Choose the column count that produces the most balanced grid while keeping
-  // cards reasonably large. Prefer more columns as the count grows.
-  const desiredCols = Math.min(MAX_COLS, Math.max(MIN_COLS, Math.ceil(Math.sqrt(count))))
-  const cols = Math.min(desiredCols, Math.max(1, count))
+  // Always lay out 4 cards per row (fewer only when there are fewer cards).
+  const cols = Math.min(MAX_COLS, Math.max(MIN_COLS, count))
   const rows = Math.max(1, Math.ceil(count / cols))
 
   // Fit the cards to the available width.
@@ -145,7 +143,7 @@ function computeGrid(
 export async function renderPosterCanvas({ cards, keyNote, scale = SCALE }: PosterOptions): Promise<HTMLCanvasElement> {
   const count = cards.length
   // Width fits up to MAX_COLS cards plus padding; for fewer cards keep it snug.
-  const cols = Math.min(MAX_COLS, Math.max(MIN_COLS, count || 1))
+  const cols = Math.min(MAX_COLS, Math.max(MIN_COLS, count))
   const posterW = PAD * 2 + cols * CARD_W + GAP * (cols - 1)
 
   const grid = computeGrid(count, posterW)
