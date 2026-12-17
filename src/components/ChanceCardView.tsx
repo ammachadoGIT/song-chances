@@ -27,7 +27,8 @@ export function ChanceCardView({
   const img = SRC_IMAGES.length ? SRC_IMAGES[(card.index - 1) % SRC_IMAGES.length] : undefined
   const h = hash32(card.index)
   const bgX = h % 101
-  const suitSymbol = SUIT_SYMBOLS[(card.index - 1) % SUIT_SYMBOLS.length]
+  // Jokers are outside the suit system: no suit symbol is shown.
+  const suitSymbol = card.isJoker ? null : SUIT_SYMBOLS[(card.index - 1) % SUIT_SYMBOLS.length]
 
   const qualityMark =
     card.chordQuality === 'maj'
@@ -63,7 +64,7 @@ export function ChanceCardView({
       <div className={styles.header}>
         <div className={styles.cornerTop} aria-hidden="true">
           <span className={styles.rank}>{card.rank}</span>
-          <span className={styles.suit}>{suitSymbol}</span>
+          {suitSymbol && <span className={styles.suit}>{suitSymbol}</span>}
         </div>
 
         <div className={styles.badges}>
@@ -104,7 +105,7 @@ export function ChanceCardView({
 
         <div className={styles.cornerBottom} aria-hidden="true">
           <span className={styles.rank}>{card.rank}</span>
-          <span className={styles.suit}>{suitSymbol}</span>
+          {suitSymbol && <span className={styles.suit}>{suitSymbol}</span>}
         </div>
       </div>
     </div>
